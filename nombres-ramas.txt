@@ -1,0 +1,11 @@
+- feature/initializer	 inicial
+
+- feature/providers-buys	 modulo de proveedores y compras
+
+- feature/products-sales 	 modulo de productos y ventas
+
+- feature/customers-devices	 modulo de cliente y dispositivos
+
+- feature/employees-work-orders 	modulo de trabajadores y ordenes de trabajo
+
+- feature/roles-permits 	modulo de roles y permisos
