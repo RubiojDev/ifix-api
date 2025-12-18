@@ -1,0 +1,15 @@
+- feature/initializer	 inicial
+
+- feature/customers
+
+- feature/products
+
+- feature/buys
+
+- feature/sales
+
+- feature/workorders
+
+- feature/employees
+
+- feature/security
