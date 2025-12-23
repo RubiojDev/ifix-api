@@ -21,7 +21,6 @@ public class ProviderMapperImpl implements ProviderMapper {
         provider.setDescription(dto.getDescription());
 
         return provider;
-
     }
 
     @Override

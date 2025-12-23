@@ -6,6 +6,7 @@ import com.rubio.ifix.buys.provider.dtos.ProviderUpdateDto;
 import com.rubio.ifix.buys.provider.mappers.ProviderMapper;
 import com.rubio.ifix.buys.provider.models.Provider;
 import com.rubio.ifix.buys.provider.repositories.ProviderRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@Transactional
 public class ProviderServiceImpl implements ProviderService{
 
     private final ProviderRepository repository;
@@ -111,5 +113,6 @@ public class ProviderServiceImpl implements ProviderService{
                         );
 
         repository.softDeleteById(LocalDateTime.now(), provider.getId());
+        //Talves deberia verificar si no tiene compras en ese caso borrarlo completamente si no softdelete
     }
 }
