@@ -15,9 +15,8 @@ public class BuyDetailResponseDto {
 
     private String productName;
 
-    private Integer amount;
+    private Integer quantity;
 
     private BigDecimal priceBuy;
-
 
 }

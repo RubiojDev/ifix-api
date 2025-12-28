@@ -1,8 +1,8 @@
 package com.rubio.ifix.buys.buy.mappers;
 
 import com.rubio.ifix.buys.buy.dtos.*;
-import com.rubio.ifix.buys.buy.models.Buy;
-import com.rubio.ifix.buys.buy.models.BuyDetail;
+import com.rubio.ifix.buys.buy.entities.Buy;
+import com.rubio.ifix.buys.buy.entities.BuyDetail;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -10,27 +10,16 @@ import java.util.List;
 
 @Component
 public class BuyMapperImpl implements BuyMapper{
+
     @Override
     public Buy toEntity(BuyCreateDto dto) {
         if (dto == null) return null;//evitar el uso de null al retornar
 
         Buy buy = new Buy();
-        /*List<BuyDetail> details = new ArrayList<>();
-
-        for (BuyDetailCreateDto detailDto : dto.getDetails()) {
-            details.add(toDetailEntity(detailDto));
-
-
-        }
-
-        //buy.setTotal(dto.getTotal());
-
-        buy.setBuyDetailList(details);*/
 
         if (dto.getDetails() != null) {
             for (BuyDetailCreateDto detailDto : dto.getDetails()) {
                 BuyDetail detail = toDetailEntity(detailDto);
-
                 buy.addDetail(detail);
             }
         }
@@ -76,7 +65,7 @@ public class BuyMapperImpl implements BuyMapper{
         BuyDetailResponseDto detailDto = new BuyDetailResponseDto();
         detailDto.setProductId(buyDetail.getProduct().getId());
         detailDto.setProductName(buyDetail.getProduct().getName());
-        detailDto.setAmount(buyDetail.getAmount());
+        detailDto.setQuantity(buyDetail.getQuantity());
         detailDto.setPriceBuy(buyDetail.getPriceBuy());
 
         return detailDto;
@@ -86,12 +75,11 @@ public class BuyMapperImpl implements BuyMapper{
         BuyDetail detail = new BuyDetail();
 
         detail.setPriceBuy(detailDto.getPriceBuy());
-        detail.setAmount(detailDto.getAmount());
+        detail.setQuantity(detailDto.getQuantity());
 
-        /*Product product = new Product();
+        Product product = new Product();
         product.setId(detailDto.getProductId());
-
-        detail.setProduct(product);*/
+        detail.setProduct(product);
 
         return detail;
     }

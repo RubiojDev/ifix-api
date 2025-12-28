@@ -1,6 +1,6 @@
 package com.rubio.ifix.buys.buy.repositories;
 
-import com.rubio.ifix.buys.buy.models.Buy;
+import com.rubio.ifix.buys.buy.entities.Buy;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

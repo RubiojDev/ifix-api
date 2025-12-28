@@ -1,4 +1,4 @@
-package com.rubio.ifix.buys.buy.models;
+package com.rubio.ifix.buys.buy.entities;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -24,21 +24,14 @@ public class BuyDetail {
     @JoinColumn(name = "buy_id", nullable = false)
     private Buy buy;
 
-    /*
-    @Column(name = "product_id", nullable = false)
-    private Long productid;
-    */
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
-
     @Column(nullable = false, updatable = false)
-    private Integer amount;
+    private Integer quantity;
 
     @Column(name = "price_buy", precision = 10, scale = 2, nullable = false, updatable = false)
     private BigDecimal priceBuy;
-
 
 }

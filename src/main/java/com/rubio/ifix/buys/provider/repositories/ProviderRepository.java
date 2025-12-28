@@ -1,6 +1,6 @@
 package com.rubio.ifix.buys.provider.repositories;
 
-import com.rubio.ifix.buys.provider.entity.Provider;
+import com.rubio.ifix.buys.provider.entities.Provider;
 import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;

@@ -4,7 +4,7 @@ import com.rubio.ifix.buys.provider.dtos.ProviderCreateDto;
 import com.rubio.ifix.buys.provider.dtos.ProviderResponseDto;
 import com.rubio.ifix.buys.provider.dtos.ProviderUpdateDto;
 import com.rubio.ifix.buys.provider.mappers.ProviderMapper;
-import com.rubio.ifix.buys.provider.entity.Provider;
+import com.rubio.ifix.buys.provider.entities.Provider;
 import com.rubio.ifix.buys.provider.repositories.ProviderRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

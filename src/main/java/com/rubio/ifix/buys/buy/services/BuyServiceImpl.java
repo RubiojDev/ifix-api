@@ -5,10 +5,10 @@ import com.rubio.ifix.buys.buy.dtos.BuyDetailCreateDto;
 import com.rubio.ifix.buys.buy.dtos.BuyResponseDto;
 import com.rubio.ifix.buys.buy.dtos.BuyWithDetailsResponseDto;
 import com.rubio.ifix.buys.buy.mappers.BuyMapper;
-import com.rubio.ifix.buys.buy.models.Buy;
-import com.rubio.ifix.buys.buy.models.BuyDetail;
+import com.rubio.ifix.buys.buy.entities.Buy;
+import com.rubio.ifix.buys.buy.entities.BuyDetail;
 import com.rubio.ifix.buys.buy.repositories.BuyRepository;
-import com.rubio.ifix.buys.provider.entity.Provider;
+import com.rubio.ifix.buys.provider.entities.Provider;
 import com.rubio.ifix.buys.provider.repositories.ProviderRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -59,10 +59,7 @@ public class BuyServiceImpl implements BuyService {
         LocalDateTime dateStart = createAt.atStartOfDay();
         LocalDateTime dateEnd = createAt.plusDays(1).atStartOfDay();
 
-        List<Buy> buys = repository.findAllBuyByDate(
-                dateStart,
-                dateEnd
-        );
+        List<Buy> buys = repository.findAllBuyByDate(dateStart, dateEnd);
 
         List<BuyResponseDto> responseDtoList = new ArrayList<>();
 
@@ -96,7 +93,6 @@ public class BuyServiceImpl implements BuyService {
                 .orElseThrow(() -> new RuntimeException("Compra no encontrada"));
 
         return mapper.toBuyWithDetailsResponseDto(buy);
-
     }
 
     @Override
@@ -107,7 +103,6 @@ public class BuyServiceImpl implements BuyService {
                 .orElseThrow(() -> new RuntimeException("Compra no encontrada"));
 
         return mapper.toBuyWithDetailsResponseDto(buy);
-
     }
 
     @Override
@@ -117,17 +112,7 @@ public class BuyServiceImpl implements BuyService {
         Provider provider = providerRepository.findByIdAndDeletedAtIsNull(createDto.getProviderId())
                 .orElseThrow(() -> new RuntimeException("Proveedor no encontrado o eliminado"));
 
-        Buy buy = mapper.toEntity(createDto);
-        buy.setProvider(provider);
-
-        Set<Long> productIds = new HashSet<>();
-        for (BuyDetailCreateDto detail : createDto.getDetails()) {
-            if (!productIds.add(detail.getProductId()))
-                throw new RuntimeException(
-                        "Producto duplicado en el detalle. ID: " + detail.getProductId()
-                );
-        }
-
+        Set<Long> productIds = verifyNotIdDuplicated(createDto);
         List<Product> products = productRepository.findAllById(productIds);
 
         if (productIds.size() != products.size()) {
@@ -135,29 +120,17 @@ public class BuyServiceImpl implements BuyService {
         }
 
         Map<Long, Product> productMap = new HashMap<>();
-
         for (Product product : products) {
             productMap.put(product.getId(), product);
         }
 
-        BigDecimal total = BigDecimal.ZERO;
-        for (int i = 0; i < buy.getBuyDetailList().size(); i++) {
-            BuyDetail detail = buy.getBuyDetailList().get(i);
-            BuyDetailCreateDto detailDto = createDto.getDetails().get(i);
+        Buy buy = mapper.toEntity(createDto);
+        buy.setProvider(provider);
 
-            Product product = productMap.get(detailDto.getProductId());
-            product.setStock(product.getStock() + detail.getAmount());
-            detail.setProduct(product);
-
-
-            BigDecimal totalItem = detail.getPriceBuy().multiply(BigDecimal.valueOf(detail.getAmount()));
-            total = total.add(totalItem);
-        }
-
+        BigDecimal total = updateStockAndCalculateTotal(buy, productMap);
         buy.setTotal(total);
 
         Buy saved = repository.save(buy);
-
         return mapper.toBuyWithDetailsResponseDto(saved);
     }
 
@@ -170,17 +143,41 @@ public class BuyServiceImpl implements BuyService {
         for (BuyDetail detail : buy.getBuyDetailList()) {
             Product product = detail.getProduct();
 
-            if (product.getStock() < detail.getAmount()) {
+            if (product.getStock() < detail.getQuantity()) {
                 throw new IllegalStateException("Stock inconsistente para el producto " + product.getId());
             }
 
-            product.setStock(product.getStock() - detail.getAmount());
+            product.setStock(product.getStock() - detail.getQuantity());
         }
 
-
         repository.softDeleteById(LocalDateTime.now(), id);
-
     }
 
+    private Set<Long> verifyNotIdDuplicated(BuyCreateDto createDto) {
 
+        Set<Long> ids = new HashSet<>();
+        for (BuyDetailCreateDto detail : createDto.getDetails()) {
+            if (!ids.add(detail.getProductId()))
+                throw new RuntimeException(
+                        "Producto duplicado en el detalle. ID: " + detail.getProductId()
+                );
+        }
+        return ids;
+    }
+
+    private BigDecimal updateStockAndCalculateTotal(Buy buy, Map<Long, Product> productMap) {
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (BuyDetail detail : buy.getBuyDetailList()) {
+
+            Product product = productMap.get(detail.getProduct().getId());
+            product.setStock(product.getStock() + detail.getQuantity());
+            //Actualizamos la referencia al Producto con los valores para persistir
+            detail.setProduct(product);
+
+            BigDecimal totalItem = detail.getPriceBuy().multiply(BigDecimal.valueOf(detail.getQuantity()));
+            total = total.add(totalItem);
+        }
+        return total;
+    }
 }

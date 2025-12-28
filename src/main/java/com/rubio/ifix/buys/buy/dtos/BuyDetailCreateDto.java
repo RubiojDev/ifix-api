@@ -17,9 +17,9 @@ public class BuyDetailCreateDto {
     @NotNull(message = "Se necesita el id del producto")
     private Long productId;
 
-    @Min(value = 1, message = "Cantidad no puede ser menor a 0")
+    @Min(value = 1, message = "Cantidad no puede ser menor a 1")
     @NotNull(message = "Se necesita la cantidad")
-    private Integer amount;
+    private Integer quantity;
 
     @NotNull(message = "Se necesita el precio de compra")
     @DecimalMin(value = "0.0", inclusive = false, message = "Precio de compra no puede ser menor a 0")

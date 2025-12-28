@@ -31,8 +31,8 @@ public class BuyController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<BuyResponseDto>> findBuyByDate(@RequestParam @NotNull LocalDate createAt) {
-        return ResponseEntity.ok(service.findBuyByDate(createAt));
+    public ResponseEntity<List<BuyResponseDto>> findBuyByDate(@RequestParam @NotNull LocalDate createdAt) {
+        return ResponseEntity.ok(service.findBuyByDate(createdAt));
     }
 
     @GetMapping("/deleted")

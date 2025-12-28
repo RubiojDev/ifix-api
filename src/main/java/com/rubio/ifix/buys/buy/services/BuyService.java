@@ -3,7 +3,6 @@ package com.rubio.ifix.buys.buy.services;
 import com.rubio.ifix.buys.buy.dtos.BuyCreateDto;
 import com.rubio.ifix.buys.buy.dtos.BuyResponseDto;
 import com.rubio.ifix.buys.buy.dtos.BuyWithDetailsResponseDto;
-import com.rubio.ifix.buys.buy.models.Buy;
 
 import java.time.LocalDate;
 import java.util.List;

@@ -1,11 +1,9 @@
 package com.rubio.ifix.buys.buy.mappers;
 
 import com.rubio.ifix.buys.buy.dtos.BuyCreateDto;
-import com.rubio.ifix.buys.buy.dtos.BuyDetailCreateDto;
 import com.rubio.ifix.buys.buy.dtos.BuyResponseDto;
 import com.rubio.ifix.buys.buy.dtos.BuyWithDetailsResponseDto;
-import com.rubio.ifix.buys.buy.models.Buy;
-import com.rubio.ifix.buys.buy.models.BuyDetail;
+import com.rubio.ifix.buys.buy.entities.Buy;
 
 public interface BuyMapper {
 
