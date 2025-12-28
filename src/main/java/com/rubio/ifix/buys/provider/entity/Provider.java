@@ -1,4 +1,4 @@
-package com.rubio.ifix.buys.provider.models;
+package com.rubio.ifix.buys.provider.entity;
 
 import com.rubio.ifix.buys.buy.models.Buy;
 import jakarta.persistence.*;
@@ -44,7 +44,7 @@ public class Provider {
 
     private String address;
 
-    @Column(name = "create_at", nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @Column(name = "deleted_at")
@@ -52,7 +52,6 @@ public class Provider {
 
     private String description;
 
-    //@OneToMany(mappedBy = "provider", cascade = CascadeType.ALL, orphanRemoval = true)
     @OneToMany(mappedBy = "provider")
     private List<Buy> buys = new ArrayList<>();
 

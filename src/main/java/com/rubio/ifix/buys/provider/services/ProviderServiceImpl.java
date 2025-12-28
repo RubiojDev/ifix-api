@@ -4,11 +4,11 @@ import com.rubio.ifix.buys.provider.dtos.ProviderCreateDto;
 import com.rubio.ifix.buys.provider.dtos.ProviderResponseDto;
 import com.rubio.ifix.buys.provider.dtos.ProviderUpdateDto;
 import com.rubio.ifix.buys.provider.mappers.ProviderMapper;
-import com.rubio.ifix.buys.provider.models.Provider;
+import com.rubio.ifix.buys.provider.entity.Provider;
 import com.rubio.ifix.buys.provider.repositories.ProviderRepository;
-import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-@Transactional
 public class ProviderServiceImpl implements ProviderService{
 
     private final ProviderRepository repository;
@@ -29,6 +28,7 @@ public class ProviderServiceImpl implements ProviderService{
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<ProviderResponseDto> getAllProviders() {
 
         List<Provider> providers = repository.findAllByDeletedAtIsNullOrderByName();
@@ -43,6 +43,7 @@ public class ProviderServiceImpl implements ProviderService{
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<ProviderResponseDto> findProvidersByName(String name) {
 
         List<Provider> providers = repository.findAllByNameStartingWithIgnoreCaseAndDeletedAtIsNullOrderByName(name);
@@ -57,42 +58,41 @@ public class ProviderServiceImpl implements ProviderService{
     }
 
     @Override
+    @Transactional(readOnly = true)
     public ProviderResponseDto findProviderById(Long id) {
-        Optional<Provider> provider = repository.findByIdAndDeletedAtIsNull(id);
+        Provider provider = repository.findByIdAndDeletedAtIsNull(id)
+                .orElseThrow(() ->new RuntimeException("Proveedor no encontrado"));
 
-        if (provider.isPresent()) {
-            return mapper.toResponseDto(provider.get());
-        }
-
-        //Modificar por personalizada
-        throw new RuntimeException(
-          "Proveedor no encontrado"
-        );
+        return mapper.toResponseDto(provider);
     }
 
     @Override
+    @Transactional
     public ProviderResponseDto createNewProvider(ProviderCreateDto providerCreateDto) {
 
         String name = providerCreateDto.getName();
-        Optional<Provider> providerConsulted = repository
-                .findByNameIgnoreCaseAndDeletedAtIsNull(name);
+        Optional<Provider> providerConsulted = repository.findByNameIgnoreCase(name);
+        Provider provider;
 
         if (providerConsulted.isPresent()) {
-            //Modificar por personalizada
-            throw new RuntimeException(
-                    "Ya existe el proveedor " + name
-            );
+            provider = providerConsulted.get();
+
+            if (provider.getDeletedAt() == null) {
+                //Modificar por personalizada
+                throw new RuntimeException("Ya existe el proveedor " + name);
+            }
+
+            reactivateAndUpdateProvider(providerCreateDto, provider);
+        } else {
+            provider = mapper.toEntity(providerCreateDto);
         }
 
-        Provider provider = mapper.toEntity(providerCreateDto);
-
         repository.save(provider);
-
         return mapper.toResponseDto(provider);
-
     }
 
     @Override
+    @Transactional
     public ProviderResponseDto updateProvider(Long id, ProviderUpdateDto providerUpdateDto) {
 
         Provider provider = repository.findByIdAndDeletedAtIsNull(id)
@@ -106,6 +106,7 @@ public class ProviderServiceImpl implements ProviderService{
     }
 
     @Override
+    @Transactional
     public void deleteProvider(Long id) {
         Provider provider = repository.findByIdAndDeletedAtIsNull(id)
                         .orElseThrow(() -> new RuntimeException(
@@ -113,6 +114,16 @@ public class ProviderServiceImpl implements ProviderService{
                         );
 
         repository.softDeleteById(LocalDateTime.now(), provider.getId());
-        //Talves deberia verificar si no tiene compras en ese caso borrarlo completamente si no softdelete
     }
+
+    private void reactivateAndUpdateProvider(ProviderCreateDto providerCreateDto, Provider provider) {
+        provider.setDeletedAt(null);
+        ProviderUpdateDto updateDto = new ProviderUpdateDto();
+        updateDto.setPhone(providerCreateDto.getPhone());
+        updateDto.setEmail(providerCreateDto.getEmail());
+        updateDto.setAddress(providerCreateDto.getAddress());
+        updateDto.setDescription(providerCreateDto.getDescription());
+        mapper.updateEntity(provider, updateDto);
+    }
+
 }

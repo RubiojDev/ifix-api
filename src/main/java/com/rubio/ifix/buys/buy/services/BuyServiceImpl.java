@@ -8,7 +8,7 @@ import com.rubio.ifix.buys.buy.mappers.BuyMapper;
 import com.rubio.ifix.buys.buy.models.Buy;
 import com.rubio.ifix.buys.buy.models.BuyDetail;
 import com.rubio.ifix.buys.buy.repositories.BuyRepository;
-import com.rubio.ifix.buys.provider.models.Provider;
+import com.rubio.ifix.buys.provider.entity.Provider;
 import com.rubio.ifix.buys.provider.repositories.ProviderRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

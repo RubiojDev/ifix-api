@@ -3,7 +3,7 @@ package com.rubio.ifix.buys.provider.mappers;
 import com.rubio.ifix.buys.provider.dtos.ProviderCreateDto;
 import com.rubio.ifix.buys.provider.dtos.ProviderResponseDto;
 import com.rubio.ifix.buys.provider.dtos.ProviderUpdateDto;
-import com.rubio.ifix.buys.provider.models.Provider;
+import com.rubio.ifix.buys.provider.entity.Provider;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -33,7 +33,6 @@ public class ProviderMapperImpl implements ProviderMapper {
         if (dto.getPhone() != null) provider.setPhone(nullIfEmpty(dto.getPhone()));
 
         if (dto.getEmail() != null) provider.setEmail(nullIfEmpty(dto.getEmail()));
-
     }
 
     @Override
@@ -53,9 +52,7 @@ public class ProviderMapperImpl implements ProviderMapper {
     }
 
     private String nullIfEmpty(String value) {
-        if (value.isEmpty()) {
-            return null;
-        }
+        if (value.isEmpty()) return null;
 
         return value;
     }

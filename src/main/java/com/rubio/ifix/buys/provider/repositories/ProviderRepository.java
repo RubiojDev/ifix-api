@@ -1,6 +1,6 @@
 package com.rubio.ifix.buys.provider.repositories;
 
-import com.rubio.ifix.buys.provider.models.Provider;
+import com.rubio.ifix.buys.provider.entity.Provider;
 import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -20,6 +20,8 @@ public interface ProviderRepository extends JpaRepository<Provider, Long> {
     Optional<Provider> findByIdAndDeletedAtIsNull(Long id);
 
     Optional<Provider> findByNameIgnoreCaseAndDeletedAtIsNull(String name);
+
+    Optional<Provider> findByNameIgnoreCase(String name);
 
     List<Provider> findAllByNameStartingWithIgnoreCaseAndDeletedAtIsNullOrderByName(String name);
 

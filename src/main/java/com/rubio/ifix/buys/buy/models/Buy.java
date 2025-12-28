@@ -1,6 +1,6 @@
 package com.rubio.ifix.buys.buy.models;
 
-import com.rubio.ifix.buys.provider.models.Provider;
+import com.rubio.ifix.buys.provider.entity.Provider;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

@@ -3,7 +3,7 @@ package com.rubio.ifix.buys.provider.mappers;
 import com.rubio.ifix.buys.provider.dtos.ProviderCreateDto;
 import com.rubio.ifix.buys.provider.dtos.ProviderResponseDto;
 import com.rubio.ifix.buys.provider.dtos.ProviderUpdateDto;
-import com.rubio.ifix.buys.provider.models.Provider;
+import com.rubio.ifix.buys.provider.entity.Provider;
 
 public interface ProviderMapper {
 

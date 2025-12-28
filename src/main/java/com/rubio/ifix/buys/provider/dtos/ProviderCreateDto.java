@@ -14,7 +14,7 @@ public class ProviderCreateDto {
 
     @NotBlank(message = "Nombre obligatorio")
     private String name;
-//permite +nn nnn nnn nnn
+
     @Pattern(regexp = "^$|^(\\+\\d{1,3}\\s)?(\\d{1,4}\\s)*\\d{1,4}$", message = "Telefono no valido")
     private String phone;
 
