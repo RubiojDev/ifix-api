@@ -2,6 +2,7 @@ package com.rubio.ifix.buys.buy.services;
 
 import com.rubio.ifix.buys.buy.dtos.BuyCreateDto;
 import com.rubio.ifix.buys.buy.dtos.BuyResponseDto;
+import com.rubio.ifix.buys.buy.dtos.BuyWithDetailsResponseDto;
 import com.rubio.ifix.buys.buy.models.Buy;
 
 import java.time.LocalDate;
@@ -15,11 +16,11 @@ public interface BuyService {
 
     List<BuyResponseDto> getAllBuysDeleted();
 
-    BuyResponseDto findBuyById(Long id);
+    BuyWithDetailsResponseDto findBuyDeletedById(Long id);
 
-    BuyResponseDto createNewBuy(BuyCreateDto createDto);
+    BuyWithDetailsResponseDto findBuyById(Long id);
+
+    BuyWithDetailsResponseDto createNewBuy(BuyCreateDto createDto);
 
     void deleteBuy(Long id);
-
-    void getAllBuysDetailsById(Long id);
 }

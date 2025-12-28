@@ -1,8 +1,6 @@
 package com.rubio.ifix.buys.buy.mappers;
 
-import com.rubio.ifix.buys.buy.dtos.BuyCreateDto;
-import com.rubio.ifix.buys.buy.dtos.BuyDetailCreateDto;
-import com.rubio.ifix.buys.buy.dtos.BuyResponseDto;
+import com.rubio.ifix.buys.buy.dtos.*;
 import com.rubio.ifix.buys.buy.models.Buy;
 import com.rubio.ifix.buys.buy.models.BuyDetail;
 import org.springframework.stereotype.Component;
@@ -54,16 +52,46 @@ public class BuyMapperImpl implements BuyMapper{
         return responseDto;
     }
 
+    @Override
+    public BuyWithDetailsResponseDto toBuyWithDetailsResponseDto(Buy buy) {
+        if (buy == null) return null;
+
+        BuyWithDetailsResponseDto responseDto = new BuyWithDetailsResponseDto();
+        List<BuyDetailResponseDto> details = new ArrayList<>();
+
+        if (buy.getBuyDetailList() != null) {
+            for (BuyDetail detail : buy.getBuyDetailList()) {
+                details.add(toDetailDto(detail));
+            }
+        }
+
+        responseDto.setBuy(toResponseDto(buy));
+        responseDto.setDetails(details);
+
+        return responseDto;
+    }
+
+    private BuyDetailResponseDto toDetailDto(BuyDetail buyDetail) {
+
+        BuyDetailResponseDto detailDto = new BuyDetailResponseDto();
+        detailDto.setProductId(buyDetail.getProduct().getId());
+        detailDto.setProductName(buyDetail.getProduct().getName());
+        detailDto.setAmount(buyDetail.getAmount());
+        detailDto.setPriceBuy(buyDetail.getPriceBuy());
+
+        return detailDto;
+    }
+
     private BuyDetail toDetailEntity(BuyDetailCreateDto detailDto) {
         BuyDetail detail = new BuyDetail();
 
         detail.setPriceBuy(detailDto.getPriceBuy());
         detail.setAmount(detailDto.getAmount());
 
-        Product product = new Product();
+        /*Product product = new Product();
         product.setId(detailDto.getProductId());
 
-        detail.setProduct(product);
+        detail.setProduct(product);*/
 
         return detail;
     }

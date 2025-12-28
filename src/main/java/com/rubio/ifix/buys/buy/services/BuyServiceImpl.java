@@ -3,6 +3,7 @@ package com.rubio.ifix.buys.buy.services;
 import com.rubio.ifix.buys.buy.dtos.BuyCreateDto;
 import com.rubio.ifix.buys.buy.dtos.BuyDetailCreateDto;
 import com.rubio.ifix.buys.buy.dtos.BuyResponseDto;
+import com.rubio.ifix.buys.buy.dtos.BuyWithDetailsResponseDto;
 import com.rubio.ifix.buys.buy.mappers.BuyMapper;
 import com.rubio.ifix.buys.buy.models.Buy;
 import com.rubio.ifix.buys.buy.models.BuyDetail;
@@ -16,8 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 @Service
 public class BuyServiceImpl implements BuyService {
@@ -41,7 +41,7 @@ public class BuyServiceImpl implements BuyService {
     @Transactional(readOnly = true)
     public List<BuyResponseDto> getAllBuys() {
 
-        List<Buy> buys = repository.findAllByDeletedAtIsNullOrderByCreatedAtDesc();
+        List<Buy> buys = repository.findAllBuy();
 
         List<BuyResponseDto> responseDtoList = new ArrayList<>();
 
@@ -59,7 +59,7 @@ public class BuyServiceImpl implements BuyService {
         LocalDateTime dateStart = createAt.atStartOfDay();
         LocalDateTime dateEnd = createAt.plusDays(1).atStartOfDay();
 
-        List<Buy> buys = repository.findAllByCreatedAtBetweenAndDeletedAtIsNullOrderByCreatedAtDesc(
+        List<Buy> buys = repository.findAllBuyByDate(
                 dateStart,
                 dateEnd
         );
@@ -77,7 +77,7 @@ public class BuyServiceImpl implements BuyService {
     @Transactional(readOnly = true)
     public List<BuyResponseDto> getAllBuysDeleted() {
 
-        List<Buy> buys = repository.findAllByDeletedAtIsNotNullOrderByDeletedAtDesc();
+        List<Buy> buys = repository.findAllBuyDeleted();
 
         List<BuyResponseDto> responseDtoList = new ArrayList<>();
 
@@ -90,18 +90,29 @@ public class BuyServiceImpl implements BuyService {
 
     @Override
     @Transactional(readOnly = true)
-    public BuyResponseDto findBuyById(Long id) {
+    public BuyWithDetailsResponseDto findBuyDeletedById(Long id) {
 
-        Buy buy = repository.findByIdAndDeletedAtIsNull(id)
+        Buy buy = repository.findBuyDeletedByIdWithDetails(id)
                 .orElseThrow(() -> new RuntimeException("Compra no encontrada"));
 
-        return mapper.toResponseDto(buy);
+        return mapper.toBuyWithDetailsResponseDto(buy);
+
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public BuyWithDetailsResponseDto findBuyById(Long id) {
+
+        Buy buy = repository.findBuyByIdWithDetails(id)
+                .orElseThrow(() -> new RuntimeException("Compra no encontrada"));
+
+        return mapper.toBuyWithDetailsResponseDto(buy);
 
     }
 
     @Override
     @Transactional
-    public BuyResponseDto createNewBuy(BuyCreateDto createDto) {
+    public BuyWithDetailsResponseDto createNewBuy(BuyCreateDto createDto) {
 
         Provider provider = providerRepository.findByIdAndDeletedAtIsNull(createDto.getProviderId())
                 .orElseThrow(() -> new RuntimeException("Proveedor no encontrado o eliminado"));
@@ -109,12 +120,35 @@ public class BuyServiceImpl implements BuyService {
         Buy buy = mapper.toEntity(createDto);
         buy.setProvider(provider);
 
+        Set<Long> productIds = new HashSet<>();
+        for (BuyDetailCreateDto detail : createDto.getDetails()) {
+            if (!productIds.add(detail.getProductId()))
+                throw new RuntimeException(
+                        "Producto duplicado en el detalle. ID: " + detail.getProductId()
+                );
+        }
 
-        //List<BuyDetail> details = new ArrayList<>();
+        List<Product> products = productRepository.findAllById(productIds);
+
+        if (productIds.size() != products.size()) {
+            throw new RuntimeException("Uno o mas productos no encontrados");
+        }
+
+        Map<Long, Product> productMap = new HashMap<>();
+
+        for (Product product : products) {
+            productMap.put(product.getId(), product);
+        }
+
         BigDecimal total = BigDecimal.ZERO;
-        for (BuyDetail detail : buy.getBuyDetailList()) {
-            productRepository.findById(detail.getProduct().getId())
-                    .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
+        for (int i = 0; i < buy.getBuyDetailList().size(); i++) {
+            BuyDetail detail = buy.getBuyDetailList().get(i);
+            BuyDetailCreateDto detailDto = createDto.getDetails().get(i);
+
+            Product product = productMap.get(detailDto.getProductId());
+            product.setStock(product.getStock() + detail.getAmount());
+            detail.setProduct(product);
+
 
             BigDecimal totalItem = detail.getPriceBuy().multiply(BigDecimal.valueOf(detail.getAmount()));
             total = total.add(totalItem);
@@ -124,16 +158,29 @@ public class BuyServiceImpl implements BuyService {
 
         Buy saved = repository.save(buy);
 
-        return mapper.toResponseDto(saved);
+        return mapper.toBuyWithDetailsResponseDto(saved);
     }
 
     @Override
     @Transactional
     public void deleteBuy(Long id) {
-
-        Buy buy = repository.findByIdAndDeletedAtIsNull(id)
+        Buy buy = repository.findBuyByIdWithDetails(id)
                 .orElseThrow(() -> new RuntimeException("Compra no encontrada"));
 
+        for (BuyDetail detail : buy.getBuyDetailList()) {
+            Product product = detail.getProduct();
+
+            if (product.getStock() < detail.getAmount()) {
+                throw new IllegalStateException("Stock inconsistente para el producto " + product.getId());
+            }
+
+            product.setStock(product.getStock() - detail.getAmount());
+        }
+
+
         repository.softDeleteById(LocalDateTime.now(), id);
+
     }
+
+
 }

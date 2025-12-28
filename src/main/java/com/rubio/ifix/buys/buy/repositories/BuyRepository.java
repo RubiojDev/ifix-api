@@ -1,7 +1,6 @@
 package com.rubio.ifix.buys.buy.repositories;
 
 import com.rubio.ifix.buys.buy.models.Buy;
-import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -15,21 +14,58 @@ import java.util.Optional;
 @Repository
 public interface BuyRepository extends JpaRepository<Buy, Long> {
 
-    List<Buy> findAllByDeletedAtIsNullOrderByCreatedAtDesc();
+    @Query("""
+            SELECT b FROM Buy b
+            INNER JOIN FETCH b.provider
+            WHERE b.deletedAt IS NULL
+            ORDER BY b.createdAt DESC
+            """
 
-    List<Buy> findAllByCreatedAtBetweenAndDeletedAtIsNullOrderByCreatedAtDesc(
+    )
+    List<Buy> findAllBuy();
+
+    @Query("""
+            SELECT b FROM Buy b
+            INNER JOIN FETCH b.provider
+            WHERE b.deletedAt IS NULL
+            AND b.createdAt BETWEEN :dateStart and :dateEnd
+            ORDER BY b.createdAt DESC
+            """)
+    List<Buy> findAllBuyByDate(
             LocalDateTime dateStart,
             LocalDateTime dateEnd
     );
 
-    List<Buy> findAllByDeletedAtIsNotNullOrderByDeletedAtDesc();
+    @Query("""
+            SELECT b FROM Buy b
+            INNER JOIN FETCH b.provider
+            WHERE b.deletedAt IS NOT NULL
+            ORDER BY b.deletedAt DESC
+            """)
+    List<Buy> findAllBuyDeleted();
 
-    Optional<Buy> findByIdAndDeletedAtIsNull(Long id);
+    @Query("""
+            SELECT DISTINCT b FROM Buy b
+            INNER JOIN FETCH b.provider
+            INNER JOIN FETCH b.buyDetailList d
+            LEFT JOIN FETCH d.product
+            WHERE b.id = :id AND b.deletedAt IS NULL
+            """)
+    Optional<Buy> findBuyByIdWithDetails(Long id);
+
+    @Query("""
+            SELECT DISTINCT b FROM Buy b
+            INNER JOIN FETCH b.provider
+            INNER JOIN FETCH b.buyDetailList d
+            LEFT JOIN FETCH d.product
+            WHERE b.id = :id AND b.deletedAt IS NOT NULL
+            """)
+    Optional<Buy> findBuyDeletedByIdWithDetails(Long id);
 
     @Modifying
-    @Query(value = "UPDATE Buy b SET b.deleteAt = :deleteAt WHERE b.id = :id")
+    @Query(value = "UPDATE Buy b SET b.deletedAt = :deletedAt WHERE b.id = :id")
     void softDeleteById(
-            @Param("deleteAt") LocalDateTime deleteAt,
+            @Param("deletedAt") LocalDateTime deletedAt,
             @Param("id") Long id
     );
 }

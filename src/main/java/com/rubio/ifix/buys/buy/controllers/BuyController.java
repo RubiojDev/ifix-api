@@ -2,6 +2,7 @@ package com.rubio.ifix.buys.buy.controllers;
 
 import com.rubio.ifix.buys.buy.dtos.BuyCreateDto;
 import com.rubio.ifix.buys.buy.dtos.BuyResponseDto;
+import com.rubio.ifix.buys.buy.dtos.BuyWithDetailsResponseDto;
 import com.rubio.ifix.buys.buy.services.BuyService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -39,14 +40,19 @@ public class BuyController {
         return ResponseEntity.ok(service.getAllBuysDeleted());
     }
 
+    @GetMapping("/deleted/{id}")
+    public ResponseEntity<BuyWithDetailsResponseDto> findBuyDeletedById(@PathVariable @NotNull Long id) {
+        return ResponseEntity.ok(service.findBuyDeletedById(id));
+    }
+
     @GetMapping("/{id}")
-    public ResponseEntity<BuyResponseDto> findBuyById(@PathVariable @NotNull Long id) {
+    public ResponseEntity<BuyWithDetailsResponseDto> findBuyById(@PathVariable @NotNull Long id) {
         return ResponseEntity.ok(service.findBuyById(id));
     }
 
     @PostMapping
-    public ResponseEntity<BuyResponseDto> createNewBuy(@RequestBody @Valid BuyCreateDto buyCreateDto) {
-        BuyResponseDto responseDto = service.createNewBuy(buyCreateDto);
+    public ResponseEntity<BuyWithDetailsResponseDto> createNewBuy(@RequestBody @Valid BuyCreateDto buyCreateDto) {
+        BuyWithDetailsResponseDto responseDto = service.createNewBuy(buyCreateDto);
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
     }
 
