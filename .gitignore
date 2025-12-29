@@ -31,6 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
-nombres-ramas.txt
+name-branch.txt
 progress-images/
 progress.json
