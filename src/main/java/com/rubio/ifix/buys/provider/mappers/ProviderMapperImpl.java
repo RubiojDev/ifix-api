@@ -4,6 +4,8 @@ import com.rubio.ifix.buys.provider.dtos.ProviderCreateDto;
 import com.rubio.ifix.buys.provider.dtos.ProviderResponseDto;
 import com.rubio.ifix.buys.provider.dtos.ProviderUpdateDto;
 import com.rubio.ifix.buys.provider.entities.Provider;
+import com.rubio.ifix.shared.exceptions.BadRequestException;
+import com.rubio.ifix.shared.exceptions.ResourceNotFoundException;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -11,7 +13,7 @@ public class ProviderMapperImpl implements ProviderMapper {
 
     @Override
     public Provider toEntity(ProviderCreateDto dto) {
-        if (dto == null) return null;
+        if (dto == null) throw new BadRequestException("ProviderCreateDto");
 
         Provider provider = new Provider();
         provider.setName(dto.getName());
@@ -37,7 +39,7 @@ public class ProviderMapperImpl implements ProviderMapper {
 
     @Override
     public ProviderResponseDto toResponseDto(Provider provider) {
-        if (provider==null) return null;
+        if (provider==null) throw new ResourceNotFoundException("Proveedor");
 
         ProviderResponseDto responseDto = new ProviderResponseDto();
         responseDto.setId(provider.getId());

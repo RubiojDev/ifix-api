@@ -10,6 +10,8 @@ import com.rubio.ifix.buys.buy.entities.BuyDetail;
 import com.rubio.ifix.buys.buy.repositories.BuyRepository;
 import com.rubio.ifix.buys.provider.entities.Provider;
 import com.rubio.ifix.buys.provider.repositories.ProviderRepository;
+import com.rubio.ifix.shared.exceptions.BadRequestException;
+import com.rubio.ifix.shared.exceptions.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -90,7 +92,7 @@ public class BuyServiceImpl implements BuyService {
     public BuyWithDetailsResponseDto findBuyDeletedById(Long id) {
 
         Buy buy = repository.findBuyDeletedByIdWithDetails(id)
-                .orElseThrow(() -> new RuntimeException("Compra no encontrada"));
+                .orElseThrow(() -> new ResourceNotFoundException("Compra", id));
 
         return mapper.toBuyWithDetailsResponseDto(buy);
     }
@@ -100,7 +102,7 @@ public class BuyServiceImpl implements BuyService {
     public BuyWithDetailsResponseDto findBuyById(Long id) {
 
         Buy buy = repository.findBuyByIdWithDetails(id)
-                .orElseThrow(() -> new RuntimeException("Compra no encontrada"));
+                .orElseThrow(() -> new ResourceNotFoundException("Compra", id));
 
         return mapper.toBuyWithDetailsResponseDto(buy);
     }
@@ -110,13 +112,12 @@ public class BuyServiceImpl implements BuyService {
     public BuyWithDetailsResponseDto createNewBuy(BuyCreateDto createDto) {
 
         Provider provider = providerRepository.findByIdAndDeletedAtIsNull(createDto.getProviderId())
-                .orElseThrow(() -> new RuntimeException("Proveedor no encontrado o eliminado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Proveedor"));
 
         Set<Long> productIds = verifyNotIdDuplicated(createDto);
         List<Product> products = productRepository.findAllById(productIds);
-
         if (productIds.size() != products.size()) {
-            throw new RuntimeException("Uno o mas productos no encontrados");
+            throw new ResourceNotFoundException("Uno o mas Productos");
         }
 
         Map<Long, Product> productMap = new HashMap<>();
@@ -138,13 +139,13 @@ public class BuyServiceImpl implements BuyService {
     @Transactional
     public void deleteBuy(Long id) {
         Buy buy = repository.findBuyByIdWithDetails(id)
-                .orElseThrow(() -> new RuntimeException("Compra no encontrada"));
+                .orElseThrow(() -> new ResourceNotFoundException("Compra"));
 
         for (BuyDetail detail : buy.getBuyDetailList()) {
             Product product = detail.getProduct();
 
             if (product.getStock() < detail.getQuantity()) {
-                throw new IllegalStateException("Stock inconsistente para el producto " + product.getId());
+                throw new BadRequestException("Stock inconsistente para el producto", product.getId());
             }
 
             product.setStock(product.getStock() - detail.getQuantity());
@@ -158,8 +159,8 @@ public class BuyServiceImpl implements BuyService {
         Set<Long> ids = new HashSet<>();
         for (BuyDetailCreateDto detail : createDto.getDetails()) {
             if (!ids.add(detail.getProductId()))
-                throw new RuntimeException(
-                        "Producto duplicado en el detalle. ID: " + detail.getProductId()
+                throw new BadRequestException(
+                        "Producto duplicado en el detalle. ID:", detail.getProductId()
                 );
         }
         return ids;

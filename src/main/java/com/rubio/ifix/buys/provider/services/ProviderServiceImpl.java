@@ -6,6 +6,8 @@ import com.rubio.ifix.buys.provider.dtos.ProviderUpdateDto;
 import com.rubio.ifix.buys.provider.mappers.ProviderMapper;
 import com.rubio.ifix.buys.provider.entities.Provider;
 import com.rubio.ifix.buys.provider.repositories.ProviderRepository;
+import com.rubio.ifix.shared.exceptions.ResourceAlreadyExistsException;
+import com.rubio.ifix.shared.exceptions.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -61,7 +63,7 @@ public class ProviderServiceImpl implements ProviderService{
     @Transactional(readOnly = true)
     public ProviderResponseDto findProviderById(Long id) {
         Provider provider = repository.findByIdAndDeletedAtIsNull(id)
-                .orElseThrow(() ->new RuntimeException("Proveedor no encontrado"));
+                .orElseThrow(() ->new ResourceNotFoundException("Proveedor", id));
 
         return mapper.toResponseDto(provider);
     }
@@ -78,8 +80,7 @@ public class ProviderServiceImpl implements ProviderService{
             provider = providerConsulted.get();
 
             if (provider.getDeletedAt() == null) {
-                //Modificar por personalizada
-                throw new RuntimeException("Ya existe el proveedor " + name);
+                throw new ResourceAlreadyExistsException("Proveedor", name);
             }
 
             reactivateAndUpdateProvider(providerCreateDto, provider);
@@ -96,8 +97,7 @@ public class ProviderServiceImpl implements ProviderService{
     public ProviderResponseDto updateProvider(Long id, ProviderUpdateDto providerUpdateDto) {
 
         Provider provider = repository.findByIdAndDeletedAtIsNull(id)
-                .orElseThrow(() -> new RuntimeException("Proveedor no encontrado")//Excepcion personalizada
-                );
+                .orElseThrow(() -> new ResourceNotFoundException("Proveedor", id));
 
         mapper.updateEntity(provider, providerUpdateDto);
         repository.save(provider);
@@ -109,9 +109,7 @@ public class ProviderServiceImpl implements ProviderService{
     @Transactional
     public void deleteProvider(Long id) {
         Provider provider = repository.findByIdAndDeletedAtIsNull(id)
-                        .orElseThrow(() -> new RuntimeException(
-                                "Proveedor no encontrado")
-                        );
+                        .orElseThrow(() -> new ResourceNotFoundException("Proveedor", id));
 
         repository.softDeleteById(LocalDateTime.now(), provider.getId());
     }

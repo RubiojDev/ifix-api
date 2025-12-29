@@ -3,6 +3,8 @@ package com.rubio.ifix.buys.buy.mappers;
 import com.rubio.ifix.buys.buy.dtos.*;
 import com.rubio.ifix.buys.buy.entities.Buy;
 import com.rubio.ifix.buys.buy.entities.BuyDetail;
+import com.rubio.ifix.shared.exceptions.BadRequestException;
+import com.rubio.ifix.shared.exceptions.ResourceNotFoundException;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -13,7 +15,7 @@ public class BuyMapperImpl implements BuyMapper{
 
     @Override
     public Buy toEntity(BuyCreateDto dto) {
-        if (dto == null) return null;//evitar el uso de null al retornar
+        if (dto == null) throw new BadRequestException("BuyCreateDto");
 
         Buy buy = new Buy();
 
@@ -29,7 +31,7 @@ public class BuyMapperImpl implements BuyMapper{
 
     @Override
     public BuyResponseDto toResponseDto(Buy buy) {
-        if (buy == null) return null;
+        if (buy == null) throw new ResourceNotFoundException("Buy");
 
         BuyResponseDto responseDto = new BuyResponseDto();
         responseDto.setId(buy.getId());
@@ -43,7 +45,7 @@ public class BuyMapperImpl implements BuyMapper{
 
     @Override
     public BuyWithDetailsResponseDto toBuyWithDetailsResponseDto(Buy buy) {
-        if (buy == null) return null;
+        if (buy == null) throw new ResourceNotFoundException("Buy");
 
         BuyWithDetailsResponseDto responseDto = new BuyWithDetailsResponseDto();
         List<BuyDetailResponseDto> details = new ArrayList<>();
