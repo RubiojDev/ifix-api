@@ -3,6 +3,7 @@ package com.rubio.ifix.buys.buy.mappers;
 import com.rubio.ifix.buys.buy.dtos.*;
 import com.rubio.ifix.buys.buy.entities.Buy;
 import com.rubio.ifix.buys.buy.entities.BuyDetail;
+import com.rubio.ifix.products.product.entities.Product;
 import com.rubio.ifix.shared.exceptions.BadRequestException;
 import com.rubio.ifix.shared.exceptions.ResourceNotFoundException;
 import org.springframework.stereotype.Component;
@@ -36,7 +37,8 @@ public class BuyMapperImpl implements BuyMapper{
         BuyResponseDto responseDto = new BuyResponseDto();
         responseDto.setId(buy.getId());
         responseDto.setCreatedAt(buy.getCreatedAt());
-        responseDto.setDeletedAt(buy.getDeletedAt());
+        //responseDto.setDeletedAt(buy.getDeletedAt());
+        responseDto.setTotal(buy.getTotal());
         responseDto.setProviderId(buy.getProvider().getId());
         responseDto.setProviderName(buy.getProvider().getName());
 

@@ -10,6 +10,8 @@ import com.rubio.ifix.buys.buy.entities.BuyDetail;
 import com.rubio.ifix.buys.buy.repositories.BuyRepository;
 import com.rubio.ifix.buys.provider.entities.Provider;
 import com.rubio.ifix.buys.provider.repositories.ProviderRepository;
+import com.rubio.ifix.products.product.entities.Product;
+import com.rubio.ifix.products.product.repositories.ProductRepository;
 import com.rubio.ifix.shared.exceptions.BadRequestException;
 import com.rubio.ifix.shared.exceptions.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,17 +27,20 @@ import java.util.*;
 public class BuyServiceImpl implements BuyService {
 
     private final BuyMapper mapper;
+    private final ProductRepository productRepository;
     private final BuyRepository repository;
     private final ProviderRepository providerRepository;
 
     @Autowired
     public BuyServiceImpl(
-            BuyRepository repository,
             BuyMapper mapper,
+            BuyRepository repository,
+            ProductRepository productRepository,
             ProviderRepository providerRepository) {
 
         this.mapper = mapper;
         this.repository = repository;
+        this.productRepository = productRepository;
         this.providerRepository = providerRepository;
     }
 
